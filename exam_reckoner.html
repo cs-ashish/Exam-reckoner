@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trimester 1 — Exam Ready Reckoner</title>
+<style>
+  :root {
+    --bg: #f8fafc; --surface: #ffffff; --border: #e2e8f0; --text: #0f172a; --text-muted: #475569;
+    --primary: #2563eb; --primary-light: #eff6ff; --success: #16a34a; --success-light: #dcfce7;
+    --warning: #d97706; --warning-light: #fef3c7; --danger: #dc2626; --danger-light: #fee2e2;
+    --dpp-color: #ea580c; --dvst-color: #0d9488; --fe-color: #7c3aed; --smi-color: #0284c7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; padding-bottom: 4rem; }
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1.25rem 1.5rem; position: sticky; top: 0; z-index: 100; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+  .header-top { max-width: 1280px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem; }
+  .title-area h1 { font-size: 1.3rem; font-weight: 800; }
+  .title-area p { font-size: .82rem; color: var(--text-muted); margin-top: .1rem; }
+  .actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+  button { cursor: pointer; font-family: inherit; font-size: .82rem; font-weight: 600; padding: .45rem .8rem; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+  button:hover { background: #f1f5f9; }
+  button.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  button.primary:hover { background: #1d4ed8; }
+  .container { max-width: 1280px; margin: 1.25rem auto; padding: 0 1.5rem; }
+
+  .flag-banner { background: var(--danger-light); border: 1px solid #fca5a5; border-left: 5px solid var(--danger); border-radius: 8px; padding: .9rem 1.1rem; margin-bottom: 1.1rem; font-size: .87rem; color: #7f1d1d; }
+  .flag-banner b { color: var(--danger); }
+  .countdown-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: .75rem; margin-bottom: 1.1rem; }
+  .countdown-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: .85rem 1rem; border-top: 4px solid var(--primary); }
+  .countdown-card .days { font-size: 1.6rem; font-weight: 800; }
+  .countdown-card .sub { font-size: .78rem; color: var(--text-muted); }
+
+  .view-tabs { display: flex; gap: .4rem; margin-bottom: 1.2rem; border-bottom: 1px solid var(--border); padding-bottom: .5rem; flex-wrap: wrap; }
+  .tab-btn { border: none; background: transparent; padding: .5rem .9rem; font-weight: 700; color: var(--text-muted); border-radius: 6px; font-size: .85rem; }
+  .tab-btn.active { background: var(--primary-light); color: var(--primary); }
+  .hidden { display: none !important; }
+
+  .subject-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: .9rem; margin-bottom: 1.3rem; }
+  .subject-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; cursor: pointer; transition: transform .15s; }
+  .subject-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.06); }
+  .subject-card.active { border-width: 2px; border-color: var(--primary); }
+  .subject-badge { font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; padding: .18rem .5rem; border-radius: 4px; color: #fff; }
+  .subject-card h3 { font-size: .98rem; margin: .4rem 0 .15rem; }
+  .subject-meta { font-size: .76rem; color: var(--text-muted); margin-bottom: .55rem; }
+  .progress-bar-bg { width: 100%; height: 7px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; }
+
+  .controls-bar { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: .85rem; margin-bottom: 1.2rem; display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+  .search-input { flex: 1; min-width: 200px; padding: .5rem .8rem; border: 1px solid var(--border); border-radius: 6px; font-size: .88rem; font-family: inherit; }
+  select { padding: .5rem .7rem; border: 1px solid var(--border); border-radius: 6px; font-size: .84rem; font-family: inherit; background: var(--surface); }
+
+  .module-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin-bottom: .9rem; overflow: hidden; }
+  .module-header { padding: .9rem 1.1rem; display: flex; justify-content: space-between; align-items: center; cursor: pointer; gap: 1rem; flex-wrap: wrap; }
+  .module-header:hover { background: #f8fafc; }
+  .module-title-group { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+  .module-title { font-size: .98rem; font-weight: 700; }
+  .stars { color: #f59e0b; font-size: .8rem; letter-spacing: 1px; }
+  .examnote-chip { font-size: .7rem; font-weight: 700; padding: .15rem .5rem; border-radius: 4px; }
+  .chip-in { background: var(--success-light); color: var(--success); }
+  .chip-watch { background: var(--warning-light); color: var(--warning); }
+  .chip-low { background: #f1f5f9; color: var(--text-muted); }
+  .module-body { border-top: 1px solid var(--border); padding: 1.1rem; display: none; }
+  .module-card.open .module-body { display: block; }
+  .done-check { width: 18px; height: 18px; accent-color: var(--success); cursor: pointer; flex-shrink: 0; }
+  .module-card.done .module-title { text-decoration: line-through; color: #94a3b8; }
+
+  .sec-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); font-weight: 800; margin: 1rem 0 .4rem; display: flex; align-items: center; gap: .3rem; }
+  .sec-label:first-child { margin-top: 0; }
+  .meaning-box { font-size: .9rem; white-space: pre-line; }
+  .formula-box { background: #0f172a; color: #e2e8f0; font-family: "SF Mono", Consolas, monospace; font-size: .83rem; padding: .7rem .9rem; border-radius: 6px; white-space: pre-line; line-height: 1.6; }
+  .exam-answer-box { background: #eff6ff; border-left: 4px solid var(--primary); border-radius: 0 6px 6px 0; padding: .7rem .9rem; font-size: .87rem; color: #1e3a8a; white-space: pre-line; }
+  .vocab-wrap { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .vocab-chip { font-size: .78rem; background: #fefce8; border: 1px solid #fde68a; color: #78350f; padding: .3rem .6rem; border-radius: 6px; }
+  .mnemonic-box { font-size: .85rem; background: #f0fdf4; border: 1px dashed #86efac; color: #166534; padding: .55rem .8rem; border-radius: 6px; margin-top: .5rem; }
+  .flag-mini { font-size: .8rem; background: var(--danger-light); color: #7f1d1d; padding: .5rem .7rem; border-radius: 6px; margin-bottom: .8rem; border-left: 3px solid var(--danger); }
+  .note-area { width: 100%; min-height: 60px; margin-top: .9rem; padding: .55rem; border: 1px solid #cbd5e1; border-radius: 6px; font-family: inherit; font-size: .83rem; resize: vertical; }
+
+  /* Timetable */
+  .tt-day { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1rem 1.1rem; margin-bottom: .8rem; }
+  .tt-day.exam-day { border-left: 5px solid var(--danger); background: #fff7f7; }
+  .tt-day-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .4rem; margin-bottom: .5rem; }
+  .tt-date { font-weight: 800; font-size: .95rem; }
+  .tt-exam-tag { font-size: .72rem; font-weight: 800; background: var(--danger); color: #fff; padding: .15rem .55rem; border-radius: 4px; }
+  .tt-task { display: flex; align-items: flex-start; gap: .5rem; padding: .3rem 0; font-size: .87rem; }
+  .tt-task.done label { text-decoration: line-through; color: #94a3b8; }
+  .tt-hours { font-size: .75rem; color: var(--text-muted); font-weight: 700; }
+
+  .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px,1fr)); gap: 1.1rem; }
+  .guide-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.1rem; }
+  .guide-card h3 { font-size: 1rem; margin-bottom: .5rem; color: var(--primary); }
+  .guide-card p, .guide-card li { font-size: .86rem; color: var(--text-muted); margin-bottom: .4rem; }
+  .guide-card ul { padding-left: 1.1rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="title-area">
+      <h1>Trimester 1 — Exam Ready Reckoner</h1>
+      <p>Data Preprocessing · Data Viz · Feature Engineering · Stats &amp; Probability — built from your syllabus scope + sample papers</p>
+    </div>
+    <div class="actions">
+      <button onclick="expandAll(true)">Expand all</button>
+      <button onclick="expandAll(false)">Collapse all</button>
+      <button onclick="exportProgress()">Backup (.json)</button>
+      <button onclick="document.getElementById('importFile').click()">Restore</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importProgress(event)">
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="flag-banner">
+    <b>⚠️ Updated with your real exam registration — the order changed a lot.</b> Actual confirmed order: <b>Feature Engineering → Sun 20 Dec, 9:30–11:30am</b> (only 4 days away) → <b>Data Visualisation → Sat 26 Dec, 9:30–11:30am</b> → <b>Data Preprocessing → Sun 27 Dec, 9:30–11:30am</b> and <b>Stats &amp; Probability → same day, 12:30–2:30pm</b> (only ~1 hr gap between DPP and SMI — see the Strategy tab for how to handle that). All onsite in Gurugram, 2 hours each.<br><br>
+    You've asked to move FE from the 20th to the 26th, but that's <b>not confirmed yet</b> — until you hear back, treat the 20th as real. Also still true from before: <b>Two-way ANOVA</b> and <b>Bayesian Inference</b> (SMI) are marked "not in exam" in your scope notes, but both appear in the actual practice paper — don't skip them.
+  </div>
+
+  <div class="countdown-row" id="countdownRow"></div>
+
+  <div class="view-tabs">
+    <button class="tab-btn active" data-tab="reckoner" onclick="switchTab('reckoner')">📘 Ready Reckoner</button>
+    <button class="tab-btn" data-tab="timetable" onclick="switchTab('timetable')">🗓️ 10-Day Plan</button>
+    <button class="tab-btn" data-tab="strategy" onclick="switchTab('strategy')">🧭 Exam-Day Strategy</button>
+  </div>
+
+  <!-- TAB: RECKONER -->
+  <div id="tab-reckoner">
+    <div class="subject-cards" id="subjectCards"></div>
+    <div class="controls-bar">
+      <input type="text" id="searchInput" class="search-input" placeholder="Search a topic, a word, a formula..." oninput="renderModules()">
+      <select id="statusFilter" onchange="renderModules()">
+        <option value="all">All items</option>
+        <option value="pending">Not done yet</option>
+        <option value="done">Done</option>
+      </select>
+      <select id="starFilter" onchange="renderModules()">
+        <option value="all">Any priority</option>
+        <option value="3">★★★ High only</option>
+        <option value="2">★★ and above</option>
+      </select>
+      <button onclick="resetFilters()">Reset</button>
+    </div>
+    <div id="modulesContainer"></div>
+  </div>
+
+  <!-- TAB: TIMETABLE -->
+  <div id="tab-timetable" class="hidden">
+    <div class="guide-card" style="margin-bottom:1rem;">
+      <h3>How this plan works</h3>
+      <p>You have 4 exams, back to back: <b>DPP → DVST → FE → SMI</b>. Each is worth 40 marks. You already have your internal marks (out of 60) — the goal here is <b>30–35 out of 40</b> in each final, which is very doable if you lock the ★★★ topics first and don't try to learn everything equally.</p>
+      <p>Weekday slots assume you study after work (~2–3 hrs). Exam days and the holiday get more hours. Tick off each task as you finish it — it saves automatically.</p>
+    </div>
+    <div id="timetableContainer"></div>
+  </div>
+
+  <!-- TAB: STRATEGY -->
+  <div id="tab-strategy" class="hidden">
+    <div class="guide-grid">
+      <div class="guide-card">
+        <h3>1. Your actual exam order &amp; format (confirmed registration)</h3>
+        <ul>
+          <li><b>Sun 20 Dec, 9:30–11:30am — Feature Engineering (FE):</b> 40 marks but made of MANY small 1–3 mark questions. No long essays — short, correct, to-the-point answers win here. (Date-change request pending to move this to 26 Dec — not confirmed, prepare for the 20th.)</li>
+          <li><b>Sat 26 Dec, 9:30–11:30am — Data Visualisation (DVST):</b> computer-based, typed theory only. No drawing, no calculation — describe things in words. Your "easiest to pass" paper if you write clearly with an example per definition.</li>
+          <li><b>Sun 27 Dec, 9:30–11:30am — Data Preprocessing (DPP):</b> closed book, 2 hrs, 4×10. About half the marks are calculations (z-score, binning, min-max, decimal scaling, SMC/Jaccard). Practise the maths, don't just read theory.</li>
+          <li><b>Sun 27 Dec, 12:30–2:30pm — Stats &amp; Probability (SMI):</b> same day as DPP, only ~1 hr gap. 4×10 marks, formulas ARE given to you. Marks come from picking the right method, showing your steps, and interpreting the result.</li>
+        </ul>
+      </div>
+      <div class="guide-card">
+        <h3>2. Surviving the DPP + SMI double-header (27 Dec)</h3>
+        <ul>
+          <li>This is the hardest logistical day: two 2-hour papers, back to back, only 1 hour between them, both onsite in Gurugram.</li>
+          <li>Pack water and a light snack the night before — you won't have time to go find food.</li>
+          <li>In the 1-hour gap: eat, hydrate, use the bathroom. Do NOT mentally replay how DPP went — that wastes energy you need for SMI.</li>
+          <li>Use maybe 20–30 min of that gap to glance ONLY at SMI's formula boxes (5-step hypothesis test, chi-square steps, MLE steps) — no new learning, just a refresh.</li>
+          <li>Both papers reward showing your steps for partial credit — on a tiring day, this matters even more than usual, since a clean final number is harder when you're tired.</li>
+        </ul>
+      </div>
+      <div class="guide-card">
+        <h3>2. Marks-first rule (you need 30–35/40, not 40/40)</h3>
+        <ul>
+          <li>Attempt every question — partial marks for correct steps are real, even if your final number is wrong, especially in DPP and SMI.</li>
+          <li>Do the ★★★ topics first in every subject — that's where the sample papers put most marks.</li>
+          <li>In SMI and DPP: write every step on a fresh structure — state the hypothesis/formula first, then plug in numbers, then one line of interpretation. Examiners mark the steps, not just the final answer.</li>
+          <li>In FE: since marks are 1–3 each, don't overwrite. One or two clear sentences per sub-question is enough.</li>
+          <li>In DVST: since it's typed and no visuals, always give ONE concrete example with every definition — that's usually worth extra marks.</li>
+        </ul>
+      </div>
+      <div class="guide-card">
+        <h3>3. The cross-subject overlaps (learn once, use twice)</h3>
+        <ul>
+          <li><b>Scaling/normalisation:</b> same idea in DPP (Week 5) and FE (Week 2) — min-max, z-score.</li>
+          <li><b>PCA:</b> appears in DPP, FE, AND SMI. Learn it once properly (DPP/SMI cheat sheet), it pays off three times.</li>
+          <li><b>Distance measures (Euclidean/Manhattan/SMC/Jaccard):</b> DPP Week 7 and FE Week 2 — identical concept.</li>
+          <li><b>Clustering:</b> FE touches it briefly, SMI Week 10 goes deep — study it once in SMI.</li>
+        </ul>
+      </div>
+      <div class="guide-card">
+        <h3>4. Working-professional survival tips</h3>
+        <ul>
+          <li>Study in short, focused 45–60 min blocks after work rather than trying for long sessions when tired — you retain more.</li>
+          <li>Use your commute or breaks to just re-read the "how to answer" boxes below (no need for a laptop) — repetition beats one long read.</li>
+          <li>The day before each exam, do NOT learn new topics. Only revise what you've already covered and redo one practice paper against the clock.</li>
+          <li>Sleep before an exam day matters more than one extra hour of last-minute cramming — you're writing calculations, and a tired brain makes silly arithmetic mistakes.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============== DATA ============== */
+const EXAMS = {
+  FE:   { name: "Feature Engineering",         color: "#7c3aed", date: "2026-12-20", time: "9:30–11:30 AM", format: "40 marks, many short 1–3 mark questions · 2 hrs · Onsite, Gurugram", pending: "Date-change request submitted (hoping to move to 26 Dec) — NOT yet confirmed. Prepare for the 20th until you hear back." },
+  DVST: { name: "Data Visualisation",          color: "#0d9488", date: "2026-12-26", time: "9:30–11:30 AM", format: "Computer-based, typed theory only · no drawing, no calculation · 2 hrs · Onsite, Gurugram" },
+  DPP:  { name: "Data Preprocessing",          color: "#ea580c", date: "2026-12-27", time: "9:30–11:30 AM", format: "Closed book · 2 hrs · 4×10 marks · ~half marks are calculations · Onsite, Gurugram" },
+  SMI:  { name: "Stats & Probability",         color: "#0284c7", date: "2026-12-27", time: "12:30–2:30 PM", format: "4×10 marks · formulas given · 2 hrs · SAME DAY as DPP, only ~1 hr gap · Onsite, Gurugram" }
+};
+
+const TOPICS = [
+// ================= DPP =================
+{ id:"dpp-1", subject:"DPP", week:"Week 1", title:"Intro to Data Science", stars:1, examNote:"Predictive vs descriptive, classification/regression/clustering",
+  meaning:"Data science means using data to answer a question.\n• Descriptive = explains what already happened (e.g. which product sold the most last month).\n• Predictive = guesses what will happen next (e.g. will this customer buy again).\n• Classification = sorting into a category (spam / not spam).\n• Regression = predicting a number (price of a house).\n• Clustering = grouping similar things together with NO existing labels (customer segments).",
+  formula:"", examAnswer:"Descriptive analytics explains past data. Predictive analytics forecasts a future outcome. Classification predicts a category (e.g. yes/no). Regression predicts a continuous number (e.g. price). Clustering groups similar data points together without any pre-set labels.",
+  vocab:["Predictive = guessing the future","Descriptive = describing the past","Clustering = grouping with no labels"], mnemonic:"CRC trick: Classification = Category, Regression = Real number, Clustering = Clubs with no label." },
+
+{ id:"dpp-2", subject:"DPP", week:"Week 2", title:"Datasets, Attributes & Data Types (NOIR)", stars:3, examNote:"Nominal / Ordinal / Interval / Ratio, discrete vs continuous — Q1.1 in model paper",
+  meaning:"NOIR = Nominal, Ordinal, Interval, Ratio — the 4 types of data column (attribute).\n• Nominal = just names/labels, no order at all (colour: red, blue, green).\n• Ordinal = has an order, but the GAPS are not equal (rating: poor, average, good).\n• Interval = order + equal gaps, but NO true zero (temperature in °C — 0°C does not mean 'no temperature').\n• Ratio = order + equal gaps + a TRUE zero (height, weight, salary — 0 really means none).\n• Discrete = countable whole numbers (number of children).\n• Continuous = can take any value in a range (height, weight).",
+  formula:"", examAnswer:"Nominal data is category labels with no order, e.g. gender or city. Ordinal data has order but unequal gaps, e.g. a rating of poor/average/good. Interval data has equal gaps but no true zero, e.g. temperature in Celsius or a calendar year. Ratio data has equal gaps AND a true zero, e.g. weight, height or salary — so a value of zero genuinely means 'nothing'.\n[Always give one clear example for each type — the model paper asks exactly this for Interval vs Ratio.]",
+  vocab:["Attribute = a column/feature of the data","True zero = zero means total absence"], mnemonic:"Think of it like film 'noir' getting stronger: N-O-I-R goes from weakest (just a name) to strongest (true zero, can multiply/divide meaningfully)." },
+
+{ id:"dpp-3", subject:"DPP", week:"Week 3", title:"Data Quality & Issues", stars:3, examNote:"Noise vs outlier, missing vs disguised missing, duplicates — Q2.1",
+  meaning:"Before you use data, you check its quality. Common problems:\n• Missing value = the cell is empty.\n• Disguised missing = looks filled but is meaningless (someone typed '999' or 'N/A' as if it were a real value).\n• Noise = a random ERROR, usually from bad measurement.\n• Outlier = a value far from the rest, but it CAN be a real/true value (a billionaire in a list of salaries).\n• Inconsistency = data contradicts itself (age = 10 but job title = Manager).\n• Duplicate = the same record appears more than once.",
+  formula:"", examAnswer:"Q2.1 style answer: Noise should usually be removed FIRST, before checking for outliers. Reason: noise is random measurement error, and if left in, it can create FALSE outliers — a noisy point might look extreme purely by error, not because it's a genuinely unusual value. Once noise is cleaned, the outliers you find are more likely to be real and worth investigating properly.",
+  vocab:["Noise = random error","Outlier = genuine unusual value, not necessarily an error"], mnemonic:"'Noise is a mistake, an outlier might be the truth.' Clean the mistake first, then judge the truth." },
+
+{ id:"dpp-4", subject:"DPP", week:"Week 4", title:"Missing Values & Binning (smoothing)", stars:3, examNote:"Mean binning, boundary binning — Q4 (a–b), worked calculation",
+  meaning:"Ways to fix missing values: delete the row (if few missing), fill with mean/median/mode, or predict it using regression.\nBinning = group sorted numbers into equal-size 'bins' (buckets) to smooth out noise.\n• Mean binning: replace every value in a bin with that bin's AVERAGE.\n• Boundary binning: replace every value with whichever EDGE of the bin (min or max) it is closer to.\n• Median binning: replace with the bin's MIDDLE value (less affected by one extreme value in the bin).",
+  formula:"Worked example (this exact style of question has already appeared — practise it fully):\nData: {8,15,49,3,24,2,36,11,1,42,4,50}  → sort → {1,2,3,4,8,11,15,24,36,42,49,50}\n3 equal bins of 4 values each:\nBin1: 1,2,3,4   Bin2: 8,11,15,24   Bin3: 36,42,49,50\n\nMEAN BINNING (replace all values in a bin with the bin's mean):\nBin1 mean=2.5 → all become 2.5\nBin2 mean=14.5 → all become 14.5\nBin3 mean=44.25 → all become 44.25\n\nBOUNDARY BINNING (replace each value with nearer edge — min or max of its bin):\nBin1 (edges 1,4): 1→1, 2→1, 3→4, 4→4\nBin2 (edges 8,24): 8→8, 11→8, 15→8, 24→24\nBin3 (edges 36,50): 36→36, 42→36, 49→50, 50→50",
+  examAnswer:"Step 1: Sort the data. Step 2: Split into equal-size bins. Step 3: Apply the asked method (mean / boundary / median). Step 4: Show the replaced values clearly, bin by bin — this is where most of the marks sit, not just the final list.",
+  vocab:["Binning = bucketing numbers to smooth noise","Smoothing = removing random variation"], mnemonic:"Boundary binning = 'snap to the nearest wall' (min or max)." },
+
+{ id:"dpp-5", subject:"DPP", week:"Week 5", title:"Normalisation: Min-Max, Z-score, Decimal Scaling", stars:3, examNote:"Q2.2, Q4 (c–d) — the most calculation-heavy part of this paper", flag:"This is the single highest-value calculation area in DPP. Practise all 3 formulas until automatic.",
+  meaning:"Normalisation reshapes numbers onto a common scale so they're comparable.\n• Min-Max: squeezes data into a 0–1 range.\n• Z-score: tells how many standard deviations a value is from the mean (can be negative).\n• Decimal scaling: shift the decimal point so every value is below 1.\nAggregation = combining data to a higher summary level (daily sales → monthly sales). Lossless reduction = no information lost (can rebuild the original exactly). Lossy reduction = some information is lost permanently (binning, PCA, sampling) but you save a lot of space.",
+  formula:"Min-Max:  X' = (X − min) / (max − min)\nZ-score:  Z = (X − mean) / standard deviation\nDecimal scaling:  X' = X / 10^j,  where j = smallest whole number so every |X'| < 1\n\nWorked example on {8,15,49,3,24,2,36,11,1,42,4,50}  (min=1, max=50, range=49):\nMin-Max: 8→0.143, 15→0.286, 49→0.980, 3→0.041, 24→0.469, 2→0.020, 36→0.714, 11→0.204, 1→0.000, 42→0.837, 4→0.061, 50→1.000\nDecimal scaling (max abs value 50 → j=2, divide by 100): 8→0.08, 15→0.15, 49→0.49, 3→0.03, 24→0.24, 2→0.02, 36→0.36, 11→0.11, 1→0.01, 42→0.42, 4→0.04, 50→0.50",
+  examAnswer:"Always write the formula first, then substitute the numbers, then box the final value for EACH data point — don't just give one final answer for the whole list, show every value worked out.",
+  vocab:["Normalisation = putting data on a common scale","Aggregation = summarising data at a higher level"], mnemonic:"Decimal scaling = 'keep dividing by 10 until every number is a decimal less than 1'." },
+
+{ id:"dpp-6", subject:"DPP", week:"Week 6", title:"Data Reduction: Sampling & Attribute Selection", stars:3, examNote:"Stratified vs cluster sampling, forward selection lossy/lossless — Q1.2, Q3.1",
+  meaning:"Reduce data size without losing analytical value.\n• Stratified sampling: split population into subgroups (strata) FIRST, then randomly sample from EACH subgroup proportionally — keeps every subgroup represented.\n• Cluster sampling: split into clusters (often by location), randomly pick a few WHOLE clusters, and study EVERY member inside those chosen clusters.\n• Forward selection: start with zero attributes, add the best one at a time — this is LOSSY, because any dropped attribute's information is gone for good; you cannot perfectly rebuild the original dataset.",
+  formula:"", examAnswer:"Stratified sampling divides the population into subgroups based on a shared characteristic, then samples proportionally from each subgroup — e.g. sampling students separately from each year to ensure all years are represented. Cluster sampling divides the population into clusters (often by location), randomly selects a few WHOLE clusters, and studies every member within them — e.g. randomly picking 5 schools out of 100 and surveying every student in those 5.\n\nForward selection is a LOSSY reduction technique, because it permanently discards attributes that are not selected — the dropped information cannot be recovered, so the original dataset cannot be perfectly reconstructed.",
+  vocab:["Strata = subgroups sharing a trait","Lossy = some information gone for good"], mnemonic:"Stratified = 'sample from every layer'. Cluster = 'pick whole groups, skip the rest'." },
+
+{ id:"dpp-7", subject:"DPP", week:"Week 7", title:"Proximity: SMC, Jaccard, Euclidean, Manhattan", stars:3, examNote:"SMC vs Jaccard math — Q3.2, one of the highest-value questions in this paper",
+  meaning:"Proximity measures = how similar or different two data points are.\n• SMC (Simple Matching Coefficient) for BINARY attributes: counts BOTH 1-1 matches AND 0-0 matches as agreement.\n• Jaccard coefficient: counts ONLY 1-1 matches, ignores 0-0 matches — used when 0 just means 'absence' and isn't meaningful (e.g. market-basket data: 'neither bought this item' isn't really a similarity).\n• Euclidean distance: straight-line distance between two points.\n• Manhattan distance: sum of absolute differences (like walking on a city grid, only horizontal/vertical moves).",
+  formula:"Let f11 = both are 1, f00 = both are 0, f01 & f10 = mismatches.\nSMC = (f11 + f00) / (f00 + f01 + f10 + f11)\nJaccard J = f11 / (f01 + f10 + f11)\nEuclidean = sqrt( Σ (xi − yi)² )\nManhattan = Σ |xi − yi|",
+  examAnswer:"Both SMC and Jaccard use the same 4 counts (f11, f00, f01, f10) from two binary vectors. SMC includes f00 (treats a 0-0 match as agreement) — used for SYMMETRIC binary attributes where 0 and 1 are equally meaningful (e.g. gender: male/female). Jaccard excludes f00 completely — used for ASYMMETRIC binary attributes where 1 is rare/important and 0 just means absence (e.g. 'bought this product or not'). Mathematically they are built from the same counts but differ in whether f00 is included in the denominator and numerator.",
+  vocab:["Symmetric binary = both outcomes equally meaningful","Asymmetric binary = 1 matters more, 0 just means absent"], mnemonic:"'Jaccard Just counts the ones (1s)' — J for Just-ones." },
+
+{ id:"dpp-8", subject:"DPP", week:"Week 8", title:"Distribution & Explainability (LIME, SHAP)", stars:2, examNote:"Mean/median/SD/IQR/skewness, LIME vs SHAP — not seen in the model paper, but in scope",
+  meaning:"Mean=average, Median=middle value, SD=how spread out values are, IQR=range of the middle 50% (Q3−Q1), Skewness=whether the tail leans left or right.\nLIME and SHAP explain WHY a model made a prediction.\n• LIME (Local Interpretable Model-agnostic Explanations): explains ONE single prediction by building a simple model around just that point.\n• SHAP (SHapley Additive exPlanations): uses game theory to fairly split 'credit' for a prediction among the input features.",
+  formula:"IQR = Q3 − Q1", examAnswer:"LIME explains a single prediction locally by approximating the complex model with a simple one near that data point. SHAP explains a prediction by fairly distributing credit across all input features, based on game-theory principles, so you know how much each feature pushed the prediction up or down.",
+  vocab:["IQR = middle 50% spread","Skewness = lean of the distribution's tail"], mnemonic:"LIME = zooms 'Local' (one point). SHAP = 'Shares' credit fairly like splitting winnings." },
+
+// ================= DVST =================
+{ id:"dvst-1", subject:"DVST", week:"Weeks 1–2", title:"7 Stages of Visualization, Exploratory vs Explanatory", stars:3, examNote:"Q1 in both sample papers — guaranteed question style",
+  meaning:"The 7 stages of turning raw data into a visual: Acquire (get the data) → Parse (understand its structure) → Filter (remove what's not needed) → Mine (find patterns/stats) → Represent (pick a visual form, e.g. bar chart) → Refine (polish it — labels, colour, clutter) → Interact (let the viewer explore, e.g. filters, zoom).\nExploratory visualization = you make it for YOURSELF, to discover insights (messy, quick, private).\nExplanatory visualization = you make it for OTHERS, to communicate a known insight (polished, public, final).\nAnscombe's Quartet = 4 datasets with almost identical averages/variance/correlation but which look completely different when plotted — proves you must actually LOOK at data, not just trust summary numbers.",
+  formula:"", examAnswer:"The 7 stages are Acquire, Parse, Filter, Mine, Represent, Refine, Interact. Each is important because skipping one leads to a weak or misleading chart — e.g. skipping 'Filter' leaves irrelevant clutter, skipping 'Refine' leaves a chart hard to read. Exploratory visualization is built to discover insights for yourself; explanatory visualization is built to communicate an already-found insight clearly to someone else, so it's cleaner and more polished.",
+  vocab:["Acquire/Parse/Filter/Mine/Represent/Refine/Interact"], mnemonic:"'A Person Found My Red Fish Interesting' → Acquire, Parse, Filter, Mine, Represent, Refine, Interact." },
+
+{ id:"dvst-2", subject:"DVST", week:"Week 3", title:"Effective Visual Design: Preattentive Attributes, Gestalt", stars:3, examNote:"Q2 style — 'visual attributes for enhancing designs'",
+  meaning:"Preattentive attributes = visual properties your brain notices in under 200 milliseconds, with NO conscious effort: colour, size, shape, position, orientation. Use these to make the most important data point jump out instantly.\nGestalt principles = how the brain groups things visually: Proximity (things close together feel related), Similarity (same colour/shape feel related), Enclosure (a box/border groups items), Closure (brain fills in gaps to see a full shape), Continuity (eyes follow smooth lines/paths).\nCognitive load = how much mental effort it takes to read a chart — reduce clutter to reduce it.",
+  formula:"", examAnswer:"Visual attributes such as colour, size, position and shape are 'preattentive' — the brain processes them almost instantly, before conscious thought. Designers use this to draw attention to the most important data point (e.g. highlighting one bar in red while the rest are grey). Gestalt principles like proximity and similarity help group related items so the viewer understands structure without needing a label for every single thing.",
+  vocab:["Preattentive = noticed instantly, before conscious thought","Gestalt = brain's grouping rules"], mnemonic:"Gestalt = 'the whole is more than its parts' — 5 rules: Proximity, Similarity, Enclosure, Closure, Continuity (P-S-E-C-C)." },
+
+{ id:"dvst-3", subject:"DVST", week:"Weeks 4–6", title:"Visual Best Practices & Storytelling", stars:3, examNote:"Misleading charts, data story structure",
+  meaning:"A good data story has 3 parts: Context (why this matters), Insight (the surprising finding), Call to action (what the reader should do next).\nMisleading charts commonly happen because of: a y-axis that doesn't start at 0 (exaggerates small differences), 3D effects (distort true proportions), or cherry-picked time ranges (hide the full trend).\nVisual encoding = mapping a data value to a visual property (a number → bar height, a category → colour).",
+  formula:"", examAnswer:"A good data story gives context first (why the audience should care), then presents the key insight clearly (the surprising or useful finding), and ends with a call to action (what decision or next step follows). Misleading charts most often happen when the y-axis does not start at zero, which exaggerates small differences, or when a time range is cherry-picked to hide an inconvenient part of the trend.",
+  vocab:["Context → Insight → Call to action"], mnemonic:"Think of a data story like a news report: Why it matters → What happened → What to do about it." },
+
+{ id:"dvst-4", subject:"DVST", week:"Week 5", title:"Dashboards", stars:2, examNote:"Design principles",
+  meaning:"A dashboard shows several key metrics on one screen at a glance. A GOOD dashboard: focuses on only 5–7 key metrics (not everything you can measure), has a clear visual hierarchy (most important numbers top-left), avoids clutter, and allows some interactivity (filters).",
+  formula:"", examAnswer:"A well-designed dashboard limits itself to a small number of key metrics (around 5–7) rather than showing everything possible, arranges the most important information where the eye naturally looks first (top-left), avoids unnecessary decoration, and allows the viewer to filter or drill down interactively.",
+  vocab:["Visual hierarchy = what the eye sees first"], mnemonic:"" },
+
+{ id:"dvst-5", subject:"DVST", week:"Weeks 7–9", title:"Matplotlib vs Seaborn", stars:2, examNote:"Q4 & Q5 in both sample papers — guaranteed question",
+  meaning:"Matplotlib = the base Python plotting library. You build a chart piece by piece: Figure = the whole canvas, Axes = one individual plot area inside it. Seaborn = built ON TOP of Matplotlib, works directly with Pandas DataFrames, and makes statistical charts (box plot, violin plot, heatmap) much easier with less code and nicer default styling.",
+  formula:"Subplot syntax (enough for the exam):\nfig, ax = plt.subplots(nrows, ncols)\n# creates a grid of nrows × ncols plots inside one figure",
+  examAnswer:"Matplotlib is a low-level plotting library — you have full control but need more code to build each chart, using a Figure (the whole canvas) and Axes (individual plot areas). Seaborn is built on top of Matplotlib, integrates directly with Pandas DataFrames, and produces statistical charts like box plots and heatmaps with much less code and better default styling, though with less fine-grained control than Matplotlib.\n\nSubplots are used to show multiple related charts side by side for comparison. In Python: fig, ax = plt.subplots(nrows, ncols)",
+  vocab:["Figure = the whole canvas","Axes = one plot area inside the figure"], mnemonic:"" },
+
+{ id:"dvst-6", subject:"DVST", week:"Weeks 11–13", title:"Tableau: Dimensions, Measures, Calculated Fields + Power BI Filters", stars:2, examNote:"Q3 & Q6 in both sample papers — guaranteed question",
+  meaning:"Dimensions = categorical/qualitative fields used to slice or group data (shown in BLUE in Tableau) — e.g. Region, Product Name. Measures = numeric/quantitative fields used to aggregate or measure (shown in GREEN) — e.g. Sales, Profit. Calculated field = a new field YOU create with a formula combining existing fields (e.g. Profit Ratio = Profit / Sales) — useful for custom metrics that don't exist in the raw data.\nFilter (Power BI / Tableau) = restricts which data is shown, based on a condition (e.g. show only 2026 data) — helps focus the dashboard and lets users explore specific slices interactively.",
+  formula:"", examAnswer:"Dimensions are categorical fields used to slice and group the data (e.g. Region, Category) and appear blue in Tableau. Measures are numeric fields that get aggregated, like Sum or Average (e.g. Sales, Profit) and appear green. A calculated field is a new field created using a formula on existing fields, such as Profit Ratio = Profit/Sales, which lets you build custom metrics the raw data doesn't have directly.\n\nFilters in Power BI restrict which data is displayed based on a chosen condition, which helps the dashboard stay focused and lets users interactively explore a specific slice of the data (like just one region or one year).",
+  vocab:["Dimension = blue, categorical","Measure = green, numeric, aggregated"], mnemonic:"Blue = labels (Dimensions), Green = numbers to crunch (Measures)." },
+
+// ================= FE =================
+{ id:"fe-1", subject:"FE", week:"Week 1", title:"Curse of Dimensionality, Overfitting vs Underfitting", stars:2, examNote:"Short 1-2 mark definitions",
+  meaning:"Curse of dimensionality: as you add more features/columns, data becomes sparse (spread thin), and distances between points stop being meaningful — models need exponentially more data to still work well.\nOverfitting: the model learns the training data TOO well, including its noise, so it fails on new/unseen data.\nUnderfitting: the model is too simple, misses real patterns, and performs poorly even on the training data itself.",
+  formula:"", examAnswer:"Overfitting happens when a model memorises the training data (including noise) too closely and performs poorly on new data. Underfitting happens when a model is too simple to capture the real pattern, and performs poorly even on the training data itself.",
+  vocab:["Sparse = spread thin, few points per region"], mnemonic:"Overfit = memorised the textbook word-for-word, fails new exam questions. Underfit = barely studied, fails even the practice questions." },
+
+{ id:"fe-2", subject:"FE", week:"Week 2", title:"Numeric Data: Binning, Binarization, Scaling", stars:2, examNote:"Same maths as DPP Weeks 4–5 — don't relearn, just reuse",
+  meaning:"Same ideas as in Data Preprocessing: Binning = bucket continuous values into groups. Binarization = convert a value into 0/1 (e.g. 'age > 18' → 1 else 0). Scaling = make features comparable in range (min-max / standardisation). Smoothing = reduce noise. Distance/similarity = Euclidean, Manhattan, Cosine etc.",
+  formula:"", examAnswer:"[This repeats DPP content — reuse your DPP answer templates for binning and scaling here.]",
+  vocab:[], mnemonic:"" },
+
+{ id:"fe-3", subject:"FE", week:"Week 3", title:"Feature Extraction, Construction & Selection (Filter/Wrapper/Embedded)", stars:3, examNote:"Q1 & Q2 in model paper — high value, short-answer style",
+  meaning:"• Feature extraction: create a new feature by TRANSFORMING raw data into a more useful form (e.g. extracting edges from an image, or BMI from height+weight). Mandatory when raw data isn't directly usable — like text or images.\n• Feature construction: build a NEW feature by COMBINING existing ones (e.g. Savings = MonthlyIncome − MonthlyExpense).\n• Feature selection: CHOOSE a useful subset of EXISTING features, drop the rest (no new features created). 3 types:\n   - Filter: rank features with a statistical test (correlation, chi-square), independent of any model — fast, but ignores feature interactions.\n   - Wrapper: try different subsets by actually training a model each time, keep the best-performing subset (e.g. SFS = add one at a time; SBS = remove one at a time) — slow but considers interactions.\n   - Embedded: selection happens automatically DURING training (e.g. Lasso shrinks useless weights to zero; tree models give feature importance).",
+  formula:"", examAnswer:"Feature extraction creates a new feature by transforming raw data (e.g. extracting edges from an image) — needed when raw data like text or images isn't directly usable by a model. Feature construction builds a new feature by combining existing columns, e.g. Savings = Income − Expense, which directly captures a concept the model would otherwise have to infer. Feature selection instead picks a useful subset of EXISTING features: filter methods rank features using a statistical test independent of any model (fast, ignores interactions); wrapper methods try different subsets by training a model each time (slow, considers interactions); embedded methods select features automatically during training, as in Lasso regression.\n\n[Model paper example] Temperature_Celsius and Temperature_Fahrenheit together cause multicollinearity, since one is just a linear conversion of the other — they carry duplicate information. Fix: drop one of the two columns.",
+  vocab:["Multicollinearity = two features carry the same information"], mnemonic:"Extraction = transform. Construction = combine. Selection = choose/drop (no new feature made)." },
+
+{ id:"fe-4", subject:"FE", week:"Week 4", title:"Dimensionality Reduction: PCA, SVD, t-SNE", stars:3, examNote:"Q2(b) in model paper — overlaps with DPP & SMI PCA",
+  meaning:"PCA (Principal Component Analysis): finds new combined directions (principal components) that capture the MOST variance using FEWER dimensions, losing minimum information. Linear method.\nSVD (Singular Value Decomposition): the matrix maths technique PCA is actually built on; also used directly for compression.\nt-SNE: a NON-linear technique mainly for VISUALIZING high-dimensional data in 2D/3D — keeps similar points close together but distorts overall distances. Great for a quick picture, NOT for feeding into another model afterward.",
+  formula:"", examAnswer:"Dimensionality reduction lowers the number of features while keeping as much important information as possible, which reduces overfitting, speeds up training, and removes redundant/correlated columns. PCA works by finding new axes (principal components) that are combinations of the original features, ordered by how much variance they capture — keeping just the top few components keeps most of the useful signal while dropping many original columns. t-SNE, unlike PCA, is non-linear and used mainly to visualise clusters in 2D, not as a feature set for modelling.",
+  vocab:["Variance = how spread out the data is"], mnemonic:"PCA = compress for modelling. t-SNE = compress just to LOOK AT it." },
+
+{ id:"fe-5", subject:"FE", week:"Week 5", title:"Text Features: BoW, TF-IDF, Embeddings", stars:3, examNote:"Q3 in model paper — limitations of BoW, why embeddings are better",
+  meaning:"• BoW (Bag of Words): counts HOW MANY TIMES each word appears, ignoring grammar/order. Limitations: loses word order/context, huge sparse vectors for large vocabularies, treats common words (the, is) as equally important as meaningful ones.\n• TF-IDF: weighs words by how important/rare they are across documents — common words get LOW weight, rare-but-meaningful words get HIGH weight.\n• Word embeddings (Word2Vec): represent each word as a dense vector of numbers that captures MEANING — similar-meaning words get similar vectors. Better than BoW because they capture semantic similarity, use smaller dense vectors (not huge sparse ones), and capture some context.\n• n-grams: sequences of N consecutive words — helps capture some word order BoW misses.",
+  formula:"TF-IDF(term, doc) = TF(term, doc) × IDF(term)\nIDF(term) = log( total documents / documents containing the term )",
+  examAnswer:"Bag of Words has 3 key limitations: it loses word order and context (treats 'not good' the same as a jumbled set of words), it creates very large sparse vectors for a big vocabulary, and it treats all words as equally important, so common words like 'the' can dominate. Word embeddings are considered better because they capture semantic meaning — words with similar meaning get similar vectors — use much smaller dense vectors, and retain some context, which BoW cannot.",
+  vocab:["Sparse vector = mostly zeros","Dense vector = compact, mostly non-zero, meaningful numbers"], mnemonic:"TF-IDF = 'rare words shout louder, common words whisper'." },
+
+{ id:"fe-6", subject:"FE", week:"Week 6", title:"Image Features: Edges, Canny, Corners, HOG", stars:3, examNote:"Q3(b) in model paper — edges & smoothing",
+  meaning:"Edge = a place in the image where brightness changes sharply — usually the boundary of an object. Canny = a popular algorithm that finds clean, thin edges (smooths first, then finds the gradient, then thins the result).\nSmoothing/noise removal BEFORE edge detection is important because: raw images have random pixel noise, and without smoothing the edge detector would flag tiny noise bumps AS fake edges, giving a messy, wrong result.\nHarris / Shi-Tomasi corner detectors: find CORNERS (where edges meet in 2 directions) — corners are great trackable features because they're unique, recognisable points.\nHOG (Histogram of Oriented Gradients): describes an image by counting the DIRECTION of edges in small patches — captures object SHAPE/outline, a classic method before deep learning took over.",
+  formula:"", examAnswer:"An edge is a location in the image where pixel intensity changes sharply, typically marking an object's boundary. Smoothing (noise removal) is important before edge detection because raw images contain random pixel noise, and without smoothing, the edge detector would mistake these tiny random fluctuations for real edges, producing a messy or incorrect result.",
+  vocab:["Gradient = rate of change of brightness"], mnemonic:"Smooth first, then find edges — 'calm the noise before you look for real changes'." },
+
+{ id:"fe-7", subject:"FE", week:"Week 7", title:"Time-Series Features: Lag, Rolling, Data Leakage", stars:3, examNote:"Q4 in model paper — trend, lag feature, avoid future data",
+  meaning:"Trend = a long-term upward or downward movement over time (ignoring short-term ups/downs).\nLag feature = using a PAST value as a new input feature to help predict the current/future value (e.g. 'yesterday's sales' predicts 'today's sales').\nRolling/window feature = a statistic (like average) over a moving window of recent time points (e.g. 7-day rolling average smooths daily noise).\nWhy avoid future data (data leakage): if you accidentally use FUTURE information to build a feature for predicting the PAST/present, the model looks great in testing but fails in real use, because future data isn't actually available at prediction time.",
+  formula:"", examAnswer:"A trend is the long-term upward or downward movement in time-series data. A lag feature uses a past value of the series as an input to help predict the current value — e.g. using yesterday's sales to help predict today's sales. We must avoid using future data when creating features because this causes data leakage: the model would appear accurate during testing but fail in real use, since the future information it relied on would not actually be available at the moment of prediction.",
+  vocab:["Data leakage = future info accidentally used to predict the past"], mnemonic:"'Don't let the model read tomorrow's newspaper to predict today's weather.'" },
+
+{ id:"fe-8", subject:"FE", week:"Week 8", title:"Automated Feature Engineering: Featuretools, TSFresh, FeatureWiz", stars:3, examNote:"Q4(b) in model paper — why a step is needed after AutoFE",
+  meaning:"AutoFE = using software to automatically generate MANY candidate features instead of a human designing each one by hand.\n• Featuretools (Deep Feature Synthesis): auto-builds features from RELATIONAL tables (e.g. combining a customers table + a transactions table).\n• TSFresh: auto-extracts hundreds of statistical features from TIME-SERIES data.\n• FeatureWiz: auto-SELECTS/ranks the best features quickly after they've been generated.",
+  formula:"", examAnswer:"Automated Feature Engineering (AutoFE) uses software to automatically generate large numbers of candidate features instead of manual design. An additional step is required after AutoFE because it can generate hundreds or thousands of candidate features, many of which are useless, redundant, or just noise — a feature selection step afterward is needed to keep only the useful ones, otherwise the model may overfit or become too slow.",
+  vocab:["Relational tables = multiple linked tables, like customers + their orders"], mnemonic:"Featuretools = tables. TSFresh = time. FeatureWiz = pick the Winners." },
+
+// ================= SMI =================
+{ id:"smi-1", subject:"SMI", week:"Week 1", title:"Probability, Bayes, Binomial/Poisson/Normal, Z-score", stars:2, examNote:"Shows up inside other questions (e.g. Q9/Q10 style) rather than alone",
+  meaning:"Conditional probability P(A|B) = probability of A GIVEN B already happened.\nBayes' theorem: P(A|B) = P(B|A)×P(A) / P(B) — flips conditional probability around, used to UPDATE a belief (prior) after seeing new evidence (to get a posterior).\nBinomial: fixed number of trials (n), 2 outcomes each (success/fail), same probability p — e.g. '6 out of 10 buy'.\nPoisson: counts how often a rare, independent event happens in a FIXED time/space (e.g. calls per hour).\nNormal: the bell curve, symmetric, for continuous data.\nEmpirical rule (68-95-99.7): for normal data, ~68% of values sit within 1 SD of the mean, ~95% within 2 SD, ~99.7% within 3 SD.\nZ-score: how many SDs a value is from the mean — used to COMPARE values from different scales.",
+  formula:"Binomial: P(X=k) = nCk × p^k × (1−p)^(n−k),  E(X) = n×p\nZ-score: z = (x − mean) / SD",
+  examAnswer:"Even though a raw score may look higher on one test, raw scores aren't directly comparable across tests with different means and spreads. Converting both to z-scores (z = (x − mean)/SD) puts them on the same standard scale — the test with the HIGHER z-score is the one the person did relatively better on, compared to other test-takers.",
+  vocab:["Prior = belief before new evidence","Posterior = updated belief after new evidence"], mnemonic:"" },
+
+{ id:"smi-2", subject:"SMI", week:"Week 2", title:"Sampling Distribution & Central Limit Theorem", stars:2, examNote:"Decision theory is NOT in exam — skip it",
+  meaning:"Sampling distribution = the distribution of a statistic (like the sample mean) if you took MANY samples. Standard error = the SD of that sampling distribution — how much the sample mean would vary sample to sample.\nCLT (Central Limit Theorem): no matter the shape of the raw data, if the sample is large enough (usually n≥30), the distribution of SAMPLE MEANS becomes approximately NORMAL. This is why we're allowed to use normal-based tests even on non-normal raw data.",
+  formula:"Standard error = SD / sqrt(n)", examAnswer:"The Central Limit Theorem states that regardless of the shape of the population distribution, the sampling distribution of the sample mean approaches a normal distribution as the sample size increases (n≥30 is the usual rule of thumb). This is important because it justifies using normal-distribution-based methods (like confidence intervals and hypothesis tests) even when the underlying data is not normally distributed.",
+  vocab:["Standard error = spread of the sample mean across repeated samples"], mnemonic:"" },
+
+{ id:"smi-3", subject:"SMI", week:"Week 3", title:"Confidence Intervals & 5-Step Hypothesis Testing", stars:3, examNote:"The backbone method used across almost every other SMI question",
+  meaning:"Confidence Interval (CI) = a range likely containing the TRUE population value, at a stated confidence level (a 95% CI means: if we repeated the sampling many times, 95% of such intervals would contain the true value).\n\n5 STEPS of hypothesis testing (memorise this order — you'll reuse it for every test type):\n1. State H0 (no effect/no difference) and H1 (there IS an effect/difference).\n2. Choose significance level α (usually 0.05).\n3. Calculate the test statistic (z, t, F, or chi-square — whichever fits).\n4. Find the critical value or p-value.\n5. Compare and conclude: if the test statistic is more extreme than the critical value (or p-value < α) → REJECT H0; otherwise → FAIL TO REJECT H0.\n\nType I error = rejecting H0 when it's actually TRUE (false alarm). Type II error = failing to reject H0 when it's actually FALSE (missed a real effect).",
+  formula:"", examAnswer:"Always answer hypothesis-testing questions in this exact order: (1) State H0 and H1 in plain words specific to the question. (2) State α. (3) Compute the test statistic using the given formula. (4) State the critical value / p-value given. (5) Compare the two and write one line of conclusion in context (not just 'reject H0' — say what it means for the actual scenario).",
+  vocab:["Type I error = false alarm (reject a true H0)","Type II error = missed detection (fail to reject a false H0)"], mnemonic:"Type I = crying wolf when there's no wolf. Type II = staying silent when there IS a wolf." },
+
+{ id:"smi-4", subject:"SMI", week:"Week 4", title:"Chi-square Test of Independence (and Cramér's V)", stars:3, examNote:"Matches Q1 in the practice paper almost exactly — HIGHEST VALUE topic in this subject", flag:"One-tailed proportion test, two-proportion Z-test and F-test are NOT in exam per your notes.",
+  meaning:"Chi-square test of independence: tests whether TWO CATEGORICAL variables are related (e.g. is brand preference related to age group).\nCramér's V: measures the STRENGTH of that association (0 = none, 1 = perfect) — used AFTER chi-square tells you IF there's a relation.",
+  formula:"H0: the two variables are independent.  H1: they are related.\nExpected frequency: E = (row total × column total) / grand total\nχ² = Σ (Observed − Expected)² / Expected\ndf = (rows − 1) × (columns − 1)\nIf χ² > critical value → REJECT H0 (variables ARE related)\nCramér's V = sqrt( χ² / (n × min(rows−1, columns−1)) )\nGuide: V<0.1 negligible, 0.1–0.3 small, 0.3–0.5 medium, ≥0.5 large",
+  examAnswer:"Step 1: H0 = the two categorical variables are independent; H1 = they are related. Step 2: compute the expected frequency for every cell using E = (row total × column total)/grand total. Step 3: compute χ² = Σ(O−E)²/E across all cells. Step 4: compare χ² to the given critical value at the stated df. Step 5: if χ² exceeds the critical value, reject H0 — conclude the variables ARE related, and report Cramér's V to say HOW STRONGLY.",
+  vocab:["Observed (O) = actual count in the data","Expected (E) = count you'd expect if there were no relationship"], mnemonic:"Chi-square asks 'IS there a relationship?' Cramér's V asks 'HOW STRONG is it?'" },
+
+{ id:"smi-5", subject:"SMI", week:"Week 5", title:"One-Way ANOVA (and Two-Way, as backup)", stars:2, examNote:"One-way is in exam. Two-way ANOVA appeared in Q2 of the practice paper despite being marked 'not in exam' in your notes — keep a short backup.", flag:"Discrepancy: your notes say Two-way ANOVA is excluded, but the actual practice paper Q2 IS a two-way ANOVA question worth 10 marks. Don't skip it entirely.",
+  meaning:"One-way ANOVA: tests whether the MEANS of 3+ groups differ significantly, using ONE grouping factor (e.g. shelf life across 3 storage temperatures). Better than running many t-tests, because multiple t-tests on the same data inflate the chance of a false positive (Type I error) — ANOVA tests all groups at once, keeping the overall error rate controlled.\n\nTwo-way ANOVA (backup): tests TWO factors at once PLUS their INTERACTION. Interaction effect = when the effect of one factor DEPENDS on the level of the other (e.g. 'glass packaging works well only at low temperature, not high temperature'). If interaction is significant, you can't look at each factor's main effect alone — the combination matters.",
+  formula:"MS = SS / df;  F = MS_effect / MS_error\nOne-way: df_between = groups−1, df_within = N−groups\nTwo-way: df_A=a−1, df_B=b−1, df_interaction=(a−1)(b−1), df_error=N−ab\nSS_total = SS_A + SS_B + SS_interaction + SS_error",
+  examAnswer:"Table-filling method (very likely to repeat): use the given df formula to find missing df values, then MS = SS/df for each row, then F = MS_effect/MS_error. Compare each F to its critical value — if F > critical value, that effect is significant. ANOVA is preferred over multiple t-tests because running several t-tests on the same data increases the overall chance of a false positive, while ANOVA tests all groups in one go and keeps the error rate controlled at the stated α.\n\nIf asked about interaction: a significant interaction effect means the two factors do not act independently — the effect of one factor changes depending on the level of the other — so interpreting either main effect alone would be misleading.",
+  vocab:["Interaction effect = one factor's impact depends on the other factor"], mnemonic:"'ANOVA = one test for many groups, so the error doesn't pile up.'" },
+
+{ id:"smi-6", subject:"SMI", week:"Weeks 6–7", title:"Simple & Multiple Linear Regression", stars:2, examNote:"Full weeks in scope",
+  meaning:"Simple regression: y = b0 + b1×x (b0=intercept, b1=slope) — a straight line fit using OLS (Ordinary Least Squares, minimises squared errors). R² = how much of y's variation is explained by x (0 to 1). Residual = actual − predicted.\n4 LINE assumptions: Linearity, Independence (errors unrelated to each other), Normality (errors normally distributed), Equal variance/Homoscedasticity (error spread stays constant across x).\nIntercept = predicted y when x=0 — ALWAYS comment if this is realistic (e.g. 'age=0' rarely makes sense for a salary model).\nMultiple regression: y = b0 + b1x1 + b2x2 + ... Adjusted R² PENALISES useless added predictors (plain R² always rises or stays the same when ANY variable is added, even junk ones). Multicollinearity = predictors highly correlated with EACH OTHER, causing unstable coefficients. VIF = measures how much multicollinearity inflates a coefficient's variance (VIF>5 or 10 = problem).",
+  formula:"y = b0 + b1x (simple);  R² = explained variation / total variation", examAnswer:"Fit the regression line, then always check: is the intercept realistic given the real-world context? (state why or why not). Report R² as the proportion of variance in y explained by x. For multiple regression, prefer Adjusted R² over plain R² when comparing models with different numbers of predictors, since Adjusted R² only increases if a new variable genuinely helps.",
+  vocab:["Residual = actual value minus predicted value","VIF = measures multicollinearity severity"], mnemonic:"LINE = Linearity, Independence, Normality, Equal variance." },
+
+{ id:"smi-7", subject:"SMI", week:"Week 8", title:"Forecasting & Time Series Components", stars:2, examNote:"AR/ARIMA/SARIMA are NOT in exam — skip those",
+  meaning:"Components of a time series: Trend (long-term direction), Seasonality (regular repeating pattern, e.g. every December sales rise), Cyclical (longer irregular swings, e.g. economic cycles), Noise/irregular (random leftover variation).\nMoving average smoothing = average of the last N points, used to reduce noise and reveal the underlying trend.",
+  formula:"", examAnswer:"A time series can be decomposed into trend (long-term direction), seasonality (a regular repeating pattern tied to the calendar), cyclical variation (longer, irregular swings) and noise (random leftover variation). Moving average smoothing reduces short-term noise by averaging the last N data points, making the underlying trend easier to see.",
+  vocab:["Seasonality = fixed, repeating calendar pattern","Cyclical = irregular, longer-term swings"], mnemonic:"" },
+
+{ id:"smi-8", subject:"SMI", week:"Week 9", title:"PCA, Factor Analysis, KMO & Bartlett's Test", stars:3, examNote:"Q4(a) in practice paper — 4 marks, Kaiser criterion + why standardize",
+  meaning:"PCA here uses the Kaiser criterion: keep components with EIGENVALUE > 1 (an eigenvalue tells you how much variance that component explains — keeping only >1 means keeping only components that explain MORE variance than one original variable would).\nWhy standardize before PCA: if variables are on different scales (income in thousands vs age in years), the larger-scale variable would unfairly dominate the variance calculation — standardizing (mean=0, SD=1) puts every variable on equal footing first.\nFactor Analysis: similar to PCA, but assumes hidden/latent factors CAUSE the correlations among observed variables (e.g. many survey questions about 'happiness' might really be driven by one hidden factor, 'life satisfaction').\nFactor loading = how strongly an original variable connects to a factor — higher value = that variable 'belongs' more to that factor.\nKMO test: checks if the data is SUITABLE for factor analysis, by measuring shared variance among variables. Closer to 1 = good; rule of thumb KMO>0.6 acceptable, >0.8 great.\nBartlett's test: checks whether the correlation matrix is significantly different from 'no correlation at all' — significant (p<0.05) means variables ARE correlated enough to proceed.",
+  formula:"Kaiser criterion: keep components with eigenvalue > 1", examAnswer:"Using the Kaiser criterion, retain all components with an eigenvalue greater than 1, and report the cumulative variance explained by summing their variance proportions. PCA is performed on standardized data (not raw data) because variables measured on different scales would otherwise unfairly dominate the variance calculation — standardizing gives every variable equal weight (mean 0, SD 1) before finding the principal components.\n\nKMO measures whether there's enough shared variance among variables to justify factor analysis (closer to 1 is better). Bartlett's test checks whether the variables are correlated at all — a significant result (p<0.05) means factor analysis can proceed. A changed KMO value signifies a change in how suitable the data now is for factor analysis — a lower KMO means the variables share less common variance and factor analysis becomes less reliable.",
+  vocab:["Eigenvalue = how much variance one component explains","Latent factor = a hidden variable causing the observed correlations"], mnemonic:"KMO checks if there's enough shared signal. Bartlett checks if the variables are even talking to each other." },
+
+{ id:"smi-9", subject:"SMI", week:"Week 10", title:"Cluster Analysis: K-Means, Hierarchical, Ward's Linkage", stars:3, examNote:"Q4(b–c) in practice paper — dendrogram reading",
+  meaning:"Clustering = grouping similar data points together with NO existing labels (unsupervised).\nK-Means: choose K (number of clusters) upfront, randomly place K centres, assign each point to its nearest centre, recompute centres as the mean of assigned points, repeat until stable.\nHierarchical clustering (agglomerative): starts with EVERY point as its own cluster, then repeatedly MERGES the two closest clusters, building a tree (dendrogram) — no need to decide K upfront; cut the tree afterward to get any number of clusters.\nWard's linkage: the rule for choosing which two clusters to merge next — merges whichever pair increases the TOTAL within-cluster variance the LEAST (keeps clusters as tight/compact as possible).\nDendrogram: the tree showing merge order — the HEIGHT at which two branches join shows how dissimilar those clusters were; cutting the tree at a chosen height gives that many clusters.",
+  formula:"", examAnswer:"Hierarchical clustering starts with every point as its own cluster and repeatedly merges the two closest clusters until all points are in one cluster, producing a dendrogram. Ward's linkage chooses which pair to merge at each step by picking whichever merge increases total within-cluster variance the least, keeping clusters compact. To read the dendrogram: the height at which two branches join represents how dissimilar those clusters were when merged — cutting the tree horizontally at a chosen height yields that many clusters, and a taller first merge means those points/clusters were very different.",
+  vocab:["Agglomerative = building up from individual points","Dendrogram = tree diagram of merges"], mnemonic:"Ward's linkage = 'merge whoever disturbs the peace (variance) the least'." },
+
+{ id:"smi-10", subject:"SMI", week:"Week 11", title:"Maximum Likelihood Estimation (MLE)", stars:3, examNote:"Q3(a) in practice paper — 6 marks, exact 4-step method WILL repeat", flag:"This exact MLE method (binomial likelihood → log-likelihood → differentiate → p̂=k/n) is very likely to reappear with different numbers. Practise the steps, not just the final answer.",
+  meaning:"MLE finds the parameter value (like probability p) that makes the OBSERVED data MOST likely.\nInvariance property: if p̂ is the MLE of p, then for ANY function g(p), g(p̂) is automatically the MLE of g(p) — so you can plug the MLE directly into a new formula (like odds) without re-deriving everything.\nOther MLE properties: Consistency (as sample size grows, the estimate converges to the true value), Efficiency (smallest possible variance among unbiased estimators, for large samples), Asymptotic normality (for large n, the MLE's own sampling distribution becomes approximately normal).",
+  formula:"4-STEP METHOD (memorise this order):\n1. Likelihood: L(p) = nCk × p^k × (1−p)^(n−k)\n2. Log-likelihood (log turns multiply into add, easier calculus):\n   l(p) = ln(nCk) + k·ln(p) + (n−k)·ln(1−p)\n3. Differentiate l(p) w.r.t. p, set = 0, solve → p̂ = k/n  (shortcut: this ALWAYS comes out as successes/total trials for a binomial)\n4. Invariance: MLE of odds p/(1−p) = p̂/(1−p̂)  — just substitute p̂ in directly.",
+  examAnswer:"Write the likelihood function using the binomial formula with the given n and k. Take the log to get the log-likelihood. Differentiate with respect to p, set the derivative to zero, and solve — for a binomial this always gives p̂ = k/n (use this as a quick sanity check on your working). To find the MLE of a transformed quantity like odds = p/(1−p), use the invariance property and simply substitute p̂ in — no need to re-derive. Then state two other properties of MLE (consistency, efficiency, or asymptotic normality) with one line explaining each.",
+  vocab:["Likelihood = how probable the observed data is, for a given parameter value","Invariance property = plug the MLE straight into any transformed formula"], mnemonic:"p̂ = k/n — 'successes over trials' — always double-check your algebra lands here for a binomial MLE." },
+
+{ id:"smi-11", subject:"SMI", week:"Week 12", title:"Logistic Regression (Sigmoid, Odds, Log-odds)", stars:2, examNote:"Connects directly to MLE (Week 11)",
+  meaning:"Used when the OUTCOME is binary (yes/no, 0/1) — plain linear regression can't be used because predictions could go below 0 or above 1 (impossible for a probability).\nSigmoid/logit function squashes any input into a value between 0 and 1 (the predicted probability).\nOdds = p/(1−p) — chance of the event happening vs not happening. Log-odds (logit) = ln(odds) — this is what logistic regression actually fits linearly: logit(p) = b0 + b1x.\nOdds ratio = how much the odds change for a 1-unit increase in x = e^(b1).\nLogistic regression's coefficients are estimated using MLE (not least squares like linear regression), because there's no simple closed-form solution — MLE finds the coefficients that make the observed 0/1 outcomes most probable.",
+  formula:"logit(p) = ln( p / (1−p) ) = b0 + b1x\nOdds ratio = e^(b1)", examAnswer:"Logistic regression is used for a binary outcome because linear regression could predict values outside the valid 0–1 probability range. It fits a straight line to the LOG-ODDS (logit) of the outcome, not to the probability itself: logit(p) = b0 + b1x. The coefficients are found using Maximum Likelihood Estimation, since there's no simple formula (like OLS) that directly solves for them. The odds ratio (e^b1) tells you how much the odds of the outcome multiply for each 1-unit increase in x.",
+  vocab:["Odds = chance of happening ÷ chance of not happening","Log-odds / logit = natural log of the odds"], mnemonic:"Linear regression predicts a number. Logistic regression predicts a PROBABILITY, by first working in 'log-odds' space." },
+
+{ id:"smi-12", subject:"SMI", week:"Week 13", title:"Bayesian Inference (backup topic)", stars:2, examNote:"Your notes say NOT in exam, but it IS Q3(b), 4 marks, in the practice paper — keep this short backup", flag:"Discrepancy: scope notes say excluded, but practice paper Q3(b) is a 4-mark Bayesian question (posterior updating with 2 pieces of evidence). Spend ~30-40 min here, don't skip fully.",
+  meaning:"Frequentist vs Bayesian: Frequentist treats the true parameter as FIXED but unknown — a confidence interval means 'if we repeated this experiment many times, X% of such intervals would contain the true value'. Bayesian treats the parameter as having a PROBABILITY DISTRIBUTION — starts with a PRIOR belief, updates it with data (via Bayes' theorem) to get a POSTERIOR, and a credible interval directly means 'there's an X% probability the true value is in this range' (more intuitive, but different maths).",
+  formula:"Bayes' theorem: P(A|B) = P(B|A)×P(A) / P(B)\nTotal probability: P(B) = P(B|A)×P(A) + P(B|A')×P(A')\n\n4-STEP METHOD for a 2-machine / 2-evidence style question:\n1. Write the PRIORS given (e.g. P(Machine1), P(Machine2))\n2. Write the LIKELIHOODS given (e.g. P(Defective|Machine1))\n3. Total probability: P(Defective) = P(Defective|M1)×P(M1) + P(Defective|M2)×P(M2)\n4. Bayes: P(M1|Defective) = P(Defective|M1)×P(M1) / P(Defective)  → this is the POSTERIOR\n5. For a SECOND piece of evidence: use step-4's posterior as the NEW prior, repeat the same steps.",
+  examAnswer:"Use the given priors and likelihoods to compute the total probability of the evidence (defect), then apply Bayes' theorem to get the posterior probability. If a second piece of evidence arrives, treat the first posterior as the new prior and repeat the same calculation. A frequentist confidence interval says that over many repeated experiments, X% of such intervals would contain the true value; a Bayesian credible interval directly states there is an X% probability the true value lies in that range, given the observed data and the prior.",
+  vocab:["Prior = belief before evidence","Posterior = updated belief after evidence","Credible interval = Bayesian probability range for the true value"], mnemonic:"Yesterday's posterior becomes today's prior." },
+];
+
+// ============== TIMETABLE DATA ==============
+const TIMETABLE = [
+ { date:"2026-12-16", day:"Wed (today)", exam:null, hours:"~1 hr (late tonight)", tasks:[
+   "FE is now your most urgent exam — only 4 days away. Skim FE Weeks 1–4 fast (curse of dimensionality, overfit/underfit, numeric data, extraction/construction/selection, PCA/SVD/t-SNE) — just read, don't stop to memorise yet."
+ ]},
+ { date:"2026-12-17", day:"Thu", exam:null, hours:"~2.5–3 hrs (evening)", tasks:[
+   "FE Week 5: BoW limitations + why embeddings are better — practice writing this from memory, it's ★★★.",
+   "FE Week 6: edges, Canny, smoothing-before-edges reasoning, Harris/HOG.",
+   "FE Week 3 again: filter vs wrapper vs embedded — say the 3 definitions out loud without looking."
+ ]},
+ { date:"2026-12-18", day:"Fri", exam:null, hours:"~3 hrs (evening, 2 days before FE)", tasks:[
+   "FE Week 7: lag features, rolling features, the data-leakage explanation (this one's a near-guaranteed question).",
+   "FE Week 8: Featuretools / TSFresh / FeatureWiz + why a selection step is needed after AutoFE.",
+   "Do the FE model paper once, timed — remember it's many SHORT 1–3 mark answers, don't over-write."
+ ]},
+ { date:"2026-12-19", day:"Sat", exam:null, hours:"~4–5 hrs (last full day before FE)", tasks:[
+   "Full FE revision pass — all 8 topic cards, out loud if you can.",
+   "Redo the model paper cold, no notes, and compare against your answers from Thursday.",
+   "Early night — FE is a morning exam."
+ ]},
+ { date:"2026-12-20", day:"Sun", exam:"FE EXAM TODAY, 9:30–11:30 AM (Gurugram, onsite)", hours:"Exam day", tasks:[
+   "Morning: only re-read the 8 FE cards once before leaving. No new material. Leave with travel-time buffer for an onsite exam.",
+   "Write the exam — short, correct, to-the-point answers. Attempt every sub-part, even 1-mark ones.",
+   "Evening (after exam, light): skim DVST's 7-stages card and the Tableau/Matplotlib card — just read, ~1 hr. You have 6 days before DVST, no rush."
+ ]},
+ { date:"2026-12-21", day:"Mon", exam:null, hours:"~2.5–3 hrs (evening)", tasks:[
+   "DVST: 7 stages of visualization + exploratory vs explanatory + Anscombe's Quartet.",
+   "DVST: preattentive attributes + Gestalt principles — practice the P-S-E-C-C mnemonic.",
+   "Note: DVST is typed, no calculation — focus on being able to WRITE clear definitions with one example each."
+ ]},
+ { date:"2026-12-22", day:"Tue", exam:null, hours:"~2.5–3 hrs (evening)", tasks:[
+   "DVST: visual best practices + storytelling structure (context → insight → call to action) + misleading charts.",
+   "DVST: dashboards — the 5–7 metric rule, visual hierarchy."
+ ]},
+ { date:"2026-12-23", day:"Wed", exam:null, hours:"~2.5–3 hrs (evening)", tasks:[
+   "DVST: Matplotlib vs Seaborn (Figure/Axes, subplot syntax) — this is a guaranteed question in both sample papers.",
+   "DVST: Tableau dimensions vs measures, calculated fields, Power BI filters — also guaranteed.",
+   "Do both DVST sample papers once, writing full answers, since it's typed — easy to practise at a laptop."
+ ]},
+ { date:"2026-12-24", day:"Thu", exam:null, hours:"~3 hrs (evening)", tasks:[
+   "Full DVST revision pass — all 6 topic cards.",
+   "Start DPP (it's right after DVST now, with zero gap days): Week 2 NOIR data types + Week 3 noise vs outlier.",
+   "DPP Week 4: binning — do the worked example by hand."
+ ]},
+ { date:"2026-12-25", day:"Fri (holiday)", exam:null, hours:"~5–6 hrs (full day off — big study day)", tasks:[
+   "DPP Week 5: min-max, z-score, decimal scaling — redo all 3 calculations by hand, twice. This is the highest-value DPP topic.",
+   "DPP Week 6: stratified vs cluster sampling + forward selection (lossy).",
+   "DPP Week 7: SMC vs Jaccard — write the formula from memory 3 times.",
+   "DPP Week 8: mean/median/SD/IQR + LIME vs SHAP, quick pass.",
+   "Start SMI: Week 3 (5-step hypothesis testing — memorise this order) + Week 4 (Chi-square + Cramér's V, the single highest-value SMI topic)."
+ ]},
+ { date:"2026-12-26", day:"Sat", exam:"DVST EXAM TODAY, 9:30–11:30 AM (Gurugram, onsite)", hours:"Exam day + crunch evening", tasks:[
+   "Morning: re-read DVST's 6 cards once. No new material.",
+   "Write the DVST exam — typed, no drawing, give one example with every definition.",
+   "Evening (crunch — DPP+SMI double header is TOMORROW): finish DPP revision, redo the DPP sample paper fully timed (2 hrs).",
+   "Then SMI Weeks 5–11 at speed, ★★★ only: one-way + two-way ANOVA, PCA/KMO/Bartlett, clustering (Ward's linkage), MLE (the 4-step method — practise this exact method, it repeats).",
+   "If time runs out, SMI Weeks 6–8 (regression, forecasting) and Week 12–13 (logistic, Bayesian backup) can be a lighter skim — they're lower priority than Weeks 4, 9, 10, 11."
+ ]},
+ { date:"2026-12-27", day:"Sun — DOUBLE EXAM DAY", exam:"DPP 9:30–11:30 AM, then SMI 12:30–2:30 PM (same venue, ~1 hr gap)", hours:"Exam day", tasks:[
+   "Morning: wake early, pack water + a light snack, leave with buffer time for travel — there's no slack today.",
+   "Just before DPP: re-read only the formula boxes (min-max / z-score / decimal scaling / SMC / Jaccard / binning). No new learning.",
+   "Write DPP (9:30–11:30). Show every calculation step — partial marks matter here.",
+   "The 1-hour gap (11:30–12:30): eat your snack, hydrate, use the bathroom. Do NOT replay how DPP went. Spend 20–30 min ONLY re-reading SMI's formula boxes — the 5-step hypothesis test order, chi-square steps, MLE's 4-step method, ANOVA table method. Rest the remaining time.",
+   "Write SMI (12:30–2:30). State hypothesis/method first, show all steps, one line of interpretation at the end.",
+   "Done! 🎉 Both papers finished the same day."
+ ]}
+];
+
+/* ============== STATE ============== */
+const STORAGE_KEY = "trimester1_exam_reckoner_v1";
+let state = { done: {}, notes: {}, openModules: {}, ttDone: {}, selectedSubject: "ALL" };
+function loadState(){ try{ const s=localStorage.getItem(STORAGE_KEY); if(s) state={...state,...JSON.parse(s)}; }catch(e){} }
+function saveState(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){} }
+
+function daysUntil(dateStr){
+  const today = new Date(); today.setHours(0,0,0,0);
+  const target = new Date(dateStr+"T00:00:00");
+  return Math.round((target-today)/(1000*60*60*24));
+}
+
+function renderCountdown(){
+  const order = ["FE","DVST","DPP","SMI"];
+  document.getElementById("countdownRow").innerHTML = order.map(code=>{
+    const e = EXAMS[code]; const d = daysUntil(e.date);
+    let label = d>0 ? (d+" day"+(d===1?"":"s")+" left") : (d===0 ? "TODAY" : "done");
+    return `<div class="countdown-card" style="border-top-color:${e.color}">
+      <div class="days" style="color:${e.color}">${label}</div>
+      <div class="sub"><b>${e.name}</b> (${code}) — ${new Date(e.date+"T00:00:00").toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})}, ${e.time}</div>
+      ${e.pending ? `<div class="sub" style="color:var(--danger);font-weight:700;margin-top:.2rem;">⚠️ pending change</div>` : ""}
+    </div>`;
+  }).join("");
+}
+
+function renderSubjectCards(){
+  const subs = [
+    {code:"ALL", name:"All 4 subjects", color:"#0f172a"},
+    {code:"FE", name:EXAMS.FE.name, color:EXAMS.FE.color},
+    {code:"DVST", name:EXAMS.DVST.name, color:EXAMS.DVST.color},
+    {code:"DPP", name:EXAMS.DPP.name, color:EXAMS.DPP.color},
+    {code:"SMI", name:EXAMS.SMI.name, color:EXAMS.SMI.color}
+  ];
+  document.getElementById("subjectCards").innerHTML = subs.map(s=>{
+    const items = s.code==="ALL" ? TOPICS : TOPICS.filter(t=>t.subject===s.code);
+    const total = items.length; const doneC = items.filter(t=>state.done[t.id]).length;
+    const pct = total? Math.round(doneC/total*100):0;
+    const active = state.selectedSubject===s.code;
+    return `<div class="subject-card ${active?'active':''}" onclick="selectSubject('${s.code}')">
+      <span class="subject-badge" style="background:${s.color}">${s.code}</span>
+      <h3>${s.name}</h3>
+      <div class="subject-meta">${doneC}/${total} topics done · ${pct}%</div>
+      <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${pct}%;background:${s.color}"></div></div>
+    </div>`;
+  }).join("");
+}
+
+function selectSubject(code){ state.selectedSubject=code; saveState(); renderSubjectCards(); renderModules(); }
+
+function starStr(n){ return "★".repeat(n)+"☆".repeat(3-n); }
+
+function renderModules(){
+  const q = document.getElementById("searchInput").value.toLowerCase().trim();
+  const statusF = document.getElementById("statusFilter").value;
+  const starF = document.getElementById("starFilter").value;
+  const container = document.getElementById("modulesContainer");
+  let items = TOPICS.filter(t => state.selectedSubject==="ALL" || t.subject===state.selectedSubject);
+  if(starF!=="all") items = items.filter(t => t.stars >= parseInt(starF));
+  if(statusF==="done") items = items.filter(t=>state.done[t.id]);
+  if(statusF==="pending") items = items.filter(t=>!state.done[t.id]);
+  if(q){
+    items = items.filter(t => (t.title+" "+t.meaning+" "+t.examAnswer+" "+(t.vocab||[]).join(" ")+" "+t.week).toLowerCase().includes(q));
+  }
+  if(items.length===0){
+    container.innerHTML = `<div style="text-align:center;padding:2.5rem;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text-muted);">No topics match. Try Reset.</div>`;
+    return;
+  }
+  container.innerHTML = items.map(t=>{
+    const isOpen = state.openModules[t.id] || Boolean(q);
+    const isDone = Boolean(state.done[t.id]);
+    const col = EXAMS[t.subject].color;
+    const note = state.notes[t.id] || "";
+    let chipClass = t.stars===3 ? "chip-in" : (t.stars===2?"chip-watch":"chip-low");
+    return `<div class="module-card ${isOpen?'open':''} ${isDone?'done':''}" id="card-${t.id}">
+      <div class="module-header" onclick="toggleModule('${t.id}')">
+        <div class="module-title-group">
+          <input type="checkbox" class="done-check" onclick="event.stopPropagation()" ${isDone?'checked':''} onchange="toggleDone('${t.id}')">
+          <span class="subject-badge" style="background:${col}">${t.subject} · ${t.week}</span>
+          <span class="module-title">${t.title}</span>
+          <span class="stars">${starStr(t.stars)}</span>
+        </div>
+        <span class="examnote-chip ${chipClass}">${t.examNote}</span>
+      </div>
+      <div class="module-body">
+        ${t.flag ? `<div class="flag-mini">⚠️ ${t.flag}</div>` : ""}
+        <div class="sec-label">📘 What it means</div>
+        <div class="meaning-box">${t.meaning}</div>
+        ${t.formula ? `<div class="sec-label">🧮 Formula / worked steps</div><div class="formula-box">${t.formula}</div>` : ""}
+        <div class="sec-label">✍️ How to write this in the exam</div>
+        <div class="exam-answer-box">${t.examAnswer}</div>
+        ${t.vocab && t.vocab.length ? `<div class="sec-label">🔑 Tricky words</div><div class="vocab-wrap">${t.vocab.map(v=>`<span class="vocab-chip">${v}</span>`).join("")}</div>` : ""}
+        ${t.mnemonic ? `<div class="mnemonic-box">💡 Memory trick: ${t.mnemonic}</div>` : ""}
+        <textarea class="note-area" placeholder="Your own note / doubt for this topic..." oninput="saveNote('${t.id}', this.value)">${note}</textarea>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function toggleModule(id){ state.openModules[id] = !state.openModules[id]; saveState();
+  document.getElementById("card-"+id).classList.toggle("open"); }
+function toggleDone(id){ state.done[id] = !state.done[id]; saveState(); renderSubjectCards(); renderModules(); }
+function saveNote(id,val){ state.notes[id]=val; saveState(); }
+function expandAll(open){ TOPICS.forEach(t=>state.openModules[t.id]=open); saveState(); renderModules(); }
+function resetFilters(){ document.getElementById("searchInput").value=""; document.getElementById("statusFilter").value="all"; document.getElementById("starFilter").value="all"; state.selectedSubject="ALL"; saveState(); renderSubjectCards(); renderModules(); }
+
+function renderTimetable(){
+  const container = document.getElementById("timetableContainer");
+  container.innerHTML = TIMETABLE.map((d,di)=>{
+    const dateObj = new Date(d.date+"T00:00:00");
+    const dstr = dateObj.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+    return `<div class="tt-day ${d.exam?'exam-day':''}">
+      <div class="tt-day-head">
+        <span class="tt-date">${d.day}, ${dstr}</span>
+        ${d.exam ? `<span class="tt-exam-tag">${d.exam}</span>` : `<span class="tt-hours">${d.hours}</span>`}
+      </div>
+      ${d.exam ? `<div style="font-size:.78rem;color:var(--text-muted);margin-bottom:.4rem;">${d.hours}</div>` : ""}
+      ${d.tasks.map((task,ti)=>{
+        const key = "tt-"+di+"-"+ti; const done = Boolean(state.ttDone[key]);
+        return `<div class="tt-task ${done?'done':''}">
+          <input type="checkbox" class="done-check" id="${key}" ${done?'checked':''} onchange="toggleTT('${key}')">
+          <label for="${key}">${task}</label>
+        </div>`;
+      }).join("")}
+    </div>`;
+  }).join("");
+}
+function toggleTT(key){ state.ttDone[key]=!state.ttDone[key]; saveState(); renderTimetable(); }
+
+function switchTab(name){
+  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active", b.dataset.tab===name));
+  document.getElementById("tab-reckoner").classList.toggle("hidden", name!=="reckoner");
+  document.getElementById("tab-timetable").classList.toggle("hidden", name!=="timetable");
+  document.getElementById("tab-strategy").classList.toggle("hidden", name!=="strategy");
+}
+
+function exportProgress(){
+  const s = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state,null,2));
+  const a = document.createElement("a"); a.href=s; a.download = "trimester1-reckoner-backup-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function importProgress(ev){
+  const file = ev.target.files[0]; if(!file) return;
+  const r = new FileReader();
+  r.onload = e=>{ try{ state = {...state, ...JSON.parse(e.target.result)}; saveState(); renderSubjectCards(); renderModules(); renderTimetable(); alert("Restored!"); }catch(err){ alert("Invalid backup file."); } };
+  r.readAsText(file);
+}
+
+/* INIT */
+loadState();
+renderCountdown();
+renderSubjectCards();
+renderModules();
+renderTimetable();
+</script>
+</body>
+</html>
